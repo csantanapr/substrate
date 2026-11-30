@@ -619,7 +619,7 @@ tests:
       nodeSelector: {ate.dev/workloadType: ate-system-infra}
       tolerations:
       - {key: ate.dev/workloadType, operator: Equal, value: ate-system-infra, effect: NoSchedule}
-      podLabels: {ate.dev/workloadType: ate-system-infra}
+    podLabels: {ate.dev/workloadType: ate-system-infra}
   documentSelector:
     path: kind
     value: Deployment
@@ -652,3 +652,17 @@ tests:
       path: spec.template.spec.nodeSelector
   - notExists:
       path: spec.template.spec.tolerations
+- it: rolls the credential provider when its namespace policy changes
+  template: k8s-credential-provider.yaml
+  set:
+    atenetDataPlane: envoy
+    credentialProvider.namespacePolicies:
+    - atespace: team-a
+      allowedNamespaces: [team-a-secrets]
+  documentSelector:
+    path: kind
+    value: Deployment
+  asserts:
+  - matchRegex:
+      path: spec.template.metadata.annotations["checksum/namespace-policy"]
+      pattern: ^[0-9a-f]{64}$

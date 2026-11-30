@@ -135,7 +135,7 @@ tests:
       nodeSelector: {ate.dev/workloadType: ate-system-infra}
       tolerations:
       - {key: ate.dev/workloadType, operator: Equal, value: ate-system-infra, effect: NoSchedule}
-      podLabels: {ate.dev/workloadType: ate-system-infra}
+    podLabels: {ate.dev/workloadType: ate-system-infra}
   documentSelector:
     path: kind
     value: Deployment

@@ -101,7 +101,7 @@ ateApi:
   serviceAccount:
     annotations: {}
   # Labels added to the ate-api-server pods, for workload identity such as
-  # Azure Workload Identity.
+  # Azure Workload Identity. They win over the top-level podLabels.
   podLabels: {}
   logLevel: info
   authorization:
@@ -266,16 +266,14 @@ otel:
 
 # Placement of every control plane pod this chart renders (the Deployments),
 # for clusters that reserve nodes for them: a nodeSelector, tolerations, an
-# affinity, topology spread constraints and pod labels. Empty leaves the
+# affinity and topology spread constraints. The top-level podLabels label the
+# pods, for example for a topologySpreadConstraints selector. Empty leaves the
 # scheduler's defaults.
 placement:
   nodeSelector: {}
   tolerations: []
   affinity: {}
   topologySpreadConstraints: []
-  # Labels added to the pods, for example for a topologySpreadConstraints
-  # selector.
-  podLabels: {}
 
 # Values under `global` are visible to this chart and to every subchart. A parent
 # chart or an operator sets one value here instead of one value per chart.
@@ -290,6 +288,14 @@ global:
   imagePullSecrets: []
   # -- imagePullPolicy of the credential provider. Empty uses IfNotPresent.
   imagePullPolicy: ""
+
+# Labels on every pod this chart renders, for example the tenant label that a
+# telemetry collector routes OTLP exports by. They cannot set app, the label
+# that the workloads select their pods by.
+podLabels: {}
+# Annotations on every pod this chart renders. They replace an annotation of the
+# chart with the same key.
+podAnnotations: {}
 
 # Pull secrets for every pod this chart renders. Merged with global.imagePullSecrets.
 imagePullSecrets: []
